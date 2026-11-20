@@ -1,3 +1,4 @@
+
 import { Prisma } from "@prisma/client";
 import { ERROR_CODES } from "../constants/errorCodes";
 import {
@@ -33,14 +34,16 @@ export async function getPaginatedInquiries(
   query: InquiryQuery,
   access: InquiryAccess,
 ) {
-  const { page, pageSize, status, search } = query;
+  const { page, pageSize, status, search, sort } = query;
   const skip = (page - 1) * pageSize;
 
   const where: Prisma.InquiryWhereInput = access.artistId
     ? { artistId: access.artistId }
     : {};
 
-  if (status) where.status = status;
+  if (status) {
+    where.status = status;
+  }
 
   if (search) {
     where.OR = [
@@ -52,12 +55,17 @@ export async function getPaginatedInquiries(
     ];
   }
 
+  const orderBy: Prisma.InquiryOrderByWithRelationInput[] = [
+    { createdAt: sort === "oldest" ? "asc" : "desc" },
+    { id: sort === "oldest" ? "asc" : "desc" },
+  ];
+
   const [items, total] = await Promise.all([
     prisma.inquiry.findMany({
       skip,
       take: pageSize,
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy,
       include: {
         artist: { select: { id: true, name: true, slug: true } },
         artwork: { select: { id: true, title: true } },
@@ -66,10 +74,7 @@ export async function getPaginatedInquiries(
     prisma.inquiry.count({ where }),
   ]);
 
-  return {
-    items,
-    total,
-  };
+  return { items, total };
 }
 
 export async function getInquiryStats(

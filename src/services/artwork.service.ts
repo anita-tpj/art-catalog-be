@@ -165,7 +165,8 @@ export async function getPaginatedArtworks(
   query: ArtworkQuery,
   access: ArtworkAccess,
 ) {
-  const { page, pageSize, search, artistId, category } = query;
+  const { page, pageSize, search, artistId, category, status, sort } = query;
+
   const skip = (page - 1) * pageSize;
 
   const where: Prisma.ArtworkWhereInput = access.artistId
@@ -184,27 +185,37 @@ export async function getPaginatedArtworks(
     ];
   }
 
+  // ADMIN can filter by artist.
+  // EDITOR remains restricted to their own artworks.
   if (!access.artistId && artistId) {
     where.artistId = artistId;
   }
 
-  if (category) where.category = category;
+  if (category) {
+    where.category = category;
+  }
+
+  if (status) {
+    where.status = status;
+  }
+
+  const orderBy: Prisma.ArtworkOrderByWithRelationInput[] = [
+    { createdAt: sort === "oldest" ? "asc" : "desc" },
+    { id: sort === "oldest" ? "asc" : "desc" },
+  ];
 
   const [items, total] = await Promise.all([
     prisma.artwork.findMany({
       skip,
       take: pageSize,
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy,
       include: { artist: true },
     }),
     prisma.artwork.count({ where }),
   ]);
 
-  return {
-    items,
-    total,
-  };
+  return { items, total };
 }
 
 export async function getAllPublishedArtworks() {

@@ -81,6 +81,11 @@ export const ArtistListQuerySchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
   search: z.string().trim().min(1).max(100).optional(),
   primaryCategory: z.nativeEnum(ArtworkCategory).optional(),
+  status: z.nativeEnum(ItemStatus).optional(),
+  visibility: z.nativeEnum(ItemVisibility).optional(),
+  sort: z
+    .enum(["newest", "oldest", "name_asc", "name_desc"])
+    .default("newest"),
 });
 
 export type CreateArtistDTO = z.infer<typeof createArtistSchema>;

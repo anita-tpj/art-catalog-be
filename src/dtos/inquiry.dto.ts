@@ -36,6 +36,8 @@ export const InquiryListQuerySchema = z.object({
 
   status: z.nativeEnum(InquiryStatus).optional(),
   search: z.string().trim().min(1).max(100).optional(),
+
+  sort: z.enum(["newest", "oldest"]).default("newest"),
 });
 
 export const UpdateInquirySchema = z.object({

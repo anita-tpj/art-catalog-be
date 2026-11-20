@@ -59,7 +59,9 @@ export async function getPaginatedArtists(
   query: ArtistQuery,
   access: ArtistAccess,
 ) {
-  const { page, pageSize, search, primaryCategory } = query;
+  const { page, pageSize, search, primaryCategory, status, visibility, sort } =
+    query;
+
   const skip = (page - 1) * pageSize;
 
   const where: Prisma.ArtistWhereInput = access.artistId
@@ -74,22 +76,45 @@ export async function getPaginatedArtists(
   }
 
   if (primaryCategory) where.primaryCategory = primaryCategory;
+  if (status) where.status = status;
+  if (visibility) where.visibility = visibility;
 
-  const [items, total] = await Promise.all([
+  const orderBy: Prisma.ArtistOrderByWithRelationInput[] = (() => {
+    switch (sort) {
+      case "oldest":
+        return [{ createdAt: "asc" }, { id: "asc" }];
+      case "name_asc":
+        return [{ name: "asc" }, { id: "asc" }];
+      case "name_desc":
+        return [{ name: "desc" }, { id: "desc" }];
+      default:
+        return [{ createdAt: "desc" }, { id: "desc" }];
+    }
+  })();
+
+  const [artists, total] = await Promise.all([
     prisma.artist.findMany({
       skip,
       take: pageSize,
       where,
-      orderBy: { createdAt: "desc" },
-      include: { artworks: true },
+      orderBy,
+      include: {
+        _count: {
+          select: {
+            artworks: true,
+          },
+        },
+      },
     }),
     prisma.artist.count({ where }),
   ]);
 
-  return {
-    items,
-    total,
-  };
+  const items = artists.map(({ _count, ...artist }) => ({
+    ...artist,
+    artworksCount: _count.artworks,
+  }));
+
+  return { items, total };
 }
 
 export async function getPublishedArtists() {

@@ -89,7 +89,9 @@ export const ArtworkListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
   search: z.string().trim().min(1).max(100).optional(),
+
   artistId: z.coerce.number().int().positive().optional(),
+
   artist: z
     .string()
     .trim()
@@ -97,9 +99,13 @@ export const ArtworkListQuerySchema = z.object({
     .max(50)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .optional(),
-  category: z.nativeEnum(ArtworkCategory).optional(),
-});
 
+  category: z.nativeEnum(ArtworkCategory).optional(),
+
+  status: z.nativeEnum(ItemStatus).optional(),
+
+  sort: z.enum(["newest", "oldest"]).default("newest"),
+});
 export type CreateArtworkDTO = z.infer<typeof createArtworkSchema>;
 export type UpdateArtworkDTO = z.infer<typeof updateArtworkSchema>;
 export type ArtworkListQueryDTO = z.infer<typeof ArtworkListQuerySchema>;
