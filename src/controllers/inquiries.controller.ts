@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { ERROR_CODES } from "../constants/errorCodes";
 import {
+  BulkDeleteInquiriesSchema,
+  BulkUpdateInquiriesSchema,
   createInquirySchema,
   InquiryListQuerySchema,
   UpdateInquirySchema,
@@ -96,4 +98,31 @@ export async function deleteInquiry(req: AdminRequest, res: Response) {
   }
 
   return res.status(204).send();
+}
+
+export async function bulkDeleteInquiries(req: AdminRequest, res: Response) {
+  const payload = BulkDeleteInquiriesSchema.parse(req.body);
+
+  const result = await inquiriesService.bulkDeleteInquiries(payload);
+
+  return res.status(200).json(result);
+}
+
+export async function bulkUpdateInquiries(req: AdminRequest, res: Response) {
+  const payload = BulkUpdateInquiriesSchema.parse(req.body);
+
+  const admin = req.admin!;
+
+  if (admin.role !== "ADMIN" && !admin.artistId) {
+    return res.status(403).json({
+      code: "FORBIDDEN",
+      message: "Access denied",
+    });
+  }
+
+  const result = await inquiriesService.bulkUpdateInquiries(payload, {
+    artistId: admin.role === "ADMIN" ? null : admin.artistId,
+  });
+
+  return res.status(200).json(result);
 }
