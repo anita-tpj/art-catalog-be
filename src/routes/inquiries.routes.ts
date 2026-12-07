@@ -1,5 +1,7 @@
 import { Router } from "express";
 import {
+  bulkDeleteInquiries,
+  bulkUpdateInquiries,
   createInquiry,
   deleteInquiry,
   getInquiriesStats,
@@ -25,6 +27,12 @@ router.get(
   getInquiriesStats,
 );
 
+// Bulk actions
+router.put("/bulk", requireRoles(["ADMIN", "EDITOR"]), bulkUpdateInquiries);
+
+router.delete("/bulk", requireRoles(["ADMIN"]), bulkDeleteInquiries);
+
+// Individual inquiry actions
 router.get("/:id", requireRoles(["ADMIN", "EDITOR", "VIEWER"]), getInquiry);
 
 router.put("/:id", requireRoles(["ADMIN", "EDITOR"]), updateInquiry);

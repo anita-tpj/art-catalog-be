@@ -1,7 +1,8 @@
-
 import { Prisma } from "@prisma/client";
 import { ERROR_CODES } from "../constants/errorCodes";
 import {
+  BulkDeleteInquiriesDTO,
+  BulkUpdateInquiriesDTO,
   CreateInquiryDTO,
   InquiryListQueryDTO,
   UpdateInquiryDTO,
@@ -260,4 +261,39 @@ export async function deleteInquiry(id: number) {
   });
 
   return result.count > 0;
+}
+
+export async function bulkDeleteInquiries(data: BulkDeleteInquiriesDTO) {
+  const result = await prisma.inquiry.deleteMany({
+    where: {
+      id: {
+        in: data.ids,
+      },
+    },
+  });
+
+  return {
+    deletedCount: result.count,
+  };
+}
+
+export async function bulkUpdateInquiries(
+  data: BulkUpdateInquiriesDTO,
+  access: InquiryAccess,
+) {
+  const result = await prisma.inquiry.updateMany({
+    where: {
+      id: {
+        in: data.ids,
+      },
+      ...(access.artistId !== null ? { artistId: access.artistId } : {}),
+    },
+    data: {
+      status: data.status,
+    },
+  });
+
+  return {
+    updatedCount: result.count,
+  };
 }

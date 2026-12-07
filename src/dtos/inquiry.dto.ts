@@ -46,6 +46,28 @@ export const UpdateInquirySchema = z.object({
   }),
 });
 
+export const BulkDeleteInquiriesSchema = z.object({
+  ids: z
+    .array(z.number().int().positive())
+    .min(1, "At least one inquiry must be selected")
+    .max(50, "Maximum 50 inquiries can be deleted at once")
+    .transform((ids) => [...new Set(ids)]),
+});
+
+export const BulkUpdateInquiriesSchema = z.object({
+  ids: z
+    .array(z.number().int().positive())
+    .min(1, "At least one inquiry must be selected")
+    .max(50, "Maximum 50 inquiries can be updated at once")
+    .transform((ids) => [...new Set(ids)]),
+
+  status: z.nativeEnum(InquiryStatus),
+});
+
+
 export type CreateInquiryDTO = z.infer<typeof createInquirySchema>;
 export type InquiryListQueryDTO = z.infer<typeof InquiryListQuerySchema>;
 export type UpdateInquiryDTO = z.infer<typeof UpdateInquirySchema>;
+export type BulkDeleteInquiriesDTO = z.infer<typeof BulkDeleteInquiriesSchema>;
+export type BulkUpdateInquiriesDTO = z.infer<typeof BulkUpdateInquiriesSchema>;
+
